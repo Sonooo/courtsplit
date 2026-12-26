@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { MAX_PLAYERS, type Session, type Player } from "@/lib/settlement";
-import { newPlayer } from "@/lib/storage";
+import { RosterImport } from "./RosterImport";
+import { createSession, newPlayer } from "@/lib/storage";
 import { Results } from "./Results";
 import { Dialog } from "./Dialog";
 import { validUpi } from "@/lib/upi";
@@ -24,9 +25,11 @@ export function Avatar({ name, index }: { name: string; index: number }) {
 
 export function Editor({
   session: s,
+  onStart,
   onChange,
 }: {
   session: Session;
+  onStart: (session: Session) => void;
   onChange: (s: Session) => void;
 }) {
   const [selected, select] = useState("");
@@ -120,6 +123,14 @@ export function Editor({
               Add player
             </button>
           </div>
+          <RosterImport
+            players={s.players}
+            sample={s.id === "demo"}
+            apply={(players) => {
+              if (s.id === "demo") onStart({ ...createSession(), players });
+              else onChange({ ...s, players });
+            }}
+          />
           <div className="roster labels">
             <span>Name</span>
             <span>Hours</span>

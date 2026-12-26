@@ -27,6 +27,12 @@ Explore the sample or select **New session**. Enter the venue, date, fees, and a
 
 Sessions autosave to this browser’s localStorage, including UPI IDs in plain text. Use **History** to reopen or delete them. Clearing site data removes them. Copied summaries omit UPI IDs.
 
+## Import a Playo roster
+
+Under **Players → Import from Playo**, paste only the participant names, one per line or separated by commas. If you have a screenshot, use your phone’s text selection to copy the names first. Include the host if they played. Set the default hours, uncheck anyone who did not play, then confirm. Importing from the sample starts a new session.
+
+Paste an updated roster to add new players. CourtSplit skips duplicates and matches names regardless of case or extra spaces. Use distinct names for people who share a name. Existing players keep their hours and payments. Remove anyone who left through **•••**. The import runs locally and does not fetch invite links or sync in the background.
+
 ## Settlement math
 
 - Parse decimal input directly into integer paise and hundredths of an hour using BigInt. Blank amounts count as zero.

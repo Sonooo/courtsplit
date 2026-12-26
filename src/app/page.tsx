@@ -42,8 +42,7 @@ export default function Home() {
       }
     }
   }
-  function start() {
-    const session = createSession();
+  function start(session = createSession()) {
     update({
       current: session.id,
       sessions: [session, ...(library?.sessions ?? [])],
@@ -76,7 +75,11 @@ export default function Home() {
               <History />
               <span className="hidden sm:inline">History</span>
             </button>
-            <button className="primary" onClick={start} disabled={!library}>
+            <button
+              className="primary"
+              onClick={() => start()}
+              disabled={!library}
+            >
               <Plus />
               New session
             </button>
@@ -106,6 +109,7 @@ export default function Home() {
           <Editor
             key={current.id}
             session={current}
+            onStart={start}
             onChange={(s) =>
               update({
                 ...library,
@@ -168,7 +172,7 @@ export default function Home() {
               </button>
             </div>
           ))}
-          <button className="primary mt-4 w-full" onClick={start}>
+          <button className="primary mt-4 w-full" onClick={() => start()}>
             <Plus />
             New session
           </button>
