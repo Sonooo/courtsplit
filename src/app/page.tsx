@@ -2,14 +2,41 @@
 
 import { basePath } from "@/lib/paths";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { SharedSplit } from "@/components/SharedSplit";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Install } from "@/components/Install";
 import { History, Plus, Trash2, HardDrive, Check } from "lucide-react";
 import { createSession, load, save, type Library } from "@/lib/storage";
 import { Editor } from "@/components/Editor";
 import { Dialog } from "@/components/Dialog";
 
+function subscribeHash(onChange: () => void) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
 export default function Home() {
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register(
+          basePath + "/sw.js?v=" + process.env.NEXT_PUBLIC_SHELL_VERSION,
+        )
+        .catch((error) => console.warn("Offline mode unavailable", error));
+    }
+  }, []);
+  const hash = useSyncExternalStore(
+    subscribeHash,
+    () => window.location.hash,
+    () => null,
+  );
+  if (hash === null)
+    return <main className="wrap py-8">Loading CourtSplit…</main>;
+  if (hash.startsWith("#split")) return <SharedSplit hash={hash} />;
+  return <Workspace />;
+}
+
+function Workspace() {
   const [library, setLibrary] = useState<Library>();
   const [history, setHistory] = useState(false);
   const [warning, setWarning] = useState("");

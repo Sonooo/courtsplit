@@ -767,3 +767,83 @@ dialog::backdrop {
 .import-form .import-warning {
   color: #99440e;
 }
+
+.share-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  color: #425650;
+  font-size: 14px;
+}
+.share-form select,
+.share-form input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  border: 1px solid #dbe4df;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 16px;
+  height: 46px;
+  margin-top: 6px;
+  background: white;
+}
+.preview-link {
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 800;
+}
+.collection-plan {
+  background: #e7f8f0;
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #075740;
+  overflow-wrap: anywhere;
+}
+.collection-plan b,
+.collection-plan h3 {
+  font-weight: 800;
+  display: block;
+  font-size: 18px;
+}
+.shared {
+  max-width: 590px;
+  margin: 26px auto;
+  overflow-wrap: anywhere;
+}
+.shared h1 {
+  font-size: clamp(26px, 5vw, 38px);
+}
+.share-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(48%);
+  gap: 12px;
+  align-items: center;
+}
+.share-row p,
+.share-row strong {
+  font-size: 14px;
+}
+.share-row strong {
+  text-align: right;
+  color: var(--green);
+}
+.share-row .primary {
+  padding: 8px 12px;
+  min-height: 44px;
+  text-align: center;
+}
+.shared .total h2 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .share-row .primary {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .share-row svg {
+    display: none;
+  }
+}

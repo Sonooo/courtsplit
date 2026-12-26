@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { money, settle, type Session, type Transfer } from "@/lib/settlement";
 import { paymentLink, summary, validUpi } from "@/lib/upi";
+import { ShareSplit } from "./ShareSplit";
 import { Dialog } from "./Dialog";
 
 function Payment({
@@ -77,7 +78,7 @@ function Copy({ message }: { message: string }) {
   return (
     <>
       <button
-        className="primary w-full copy"
+        className="secondary w-full mt-3 min-h-11"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(message);
@@ -173,7 +174,8 @@ export function Results({
                   ? "Record another " + money(result.gap) + " paid upfront."
                   : "Upfront payments exceed costs by " +
                     money(-result.gap) +
-                    "."}
+                    "."}{" "}
+                Match upfront payments to costs to share a payment link.
               </p>
             )}
             {breakdown ? (
@@ -234,7 +236,10 @@ export function Results({
               )
             )}
             {result.gap === 0n && result.total > 0n && (
-              <Copy key={summary(s, result)} message={summary(s, result)} />
+              <>
+                <ShareSplit session={s} result={result} />
+                <Copy key={summary(s, result)} message={summary(s, result)} />
+              </>
             )}
           </>
         )}

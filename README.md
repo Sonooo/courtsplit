@@ -27,6 +27,14 @@ Explore the sample or select **New session**. Enter the venue, date, fees, and a
 
 Sessions autosave to this browser’s localStorage, including UPI IDs in plain text. Use **History** to reopen or delete them. Clearing site data removes them. Copied summaries omit UPI IDs.
 
+## Collect payments as the host
+
+Record the costs and upfront payments. Once they match, choose **Share payment link**, select the host, and enter the host’s UPI ID. Preview and copy the link or share it from a supported phone. Use this collection method instead of sending the direct transfers as well.
+
+Each player can tap their own **Pay** button to open a UPI app for the amount still owed. Verify the recipient and amount before approving. The host reimburses anyone who paid more than their share, including any contribution the host still owes.
+
+The URL fragment carries an editable, unverified snapshot of the session. Anyone with the link can see names, hours, amounts, venue, date, and the host’s UPI ID. Other players’ UPI IDs stay private. Share only with your group. Links do not expire, track payments or reflect edits. Send a fresh link if details change and tell players to disregard the old one.
+
 ## Import a Playo roster
 
 Under **Players → Import from Playo**, paste only the participant names, one per line or separated by commas. If you have a screenshot, use your phone’s text selection to copy the names first. Include the host if they played. Set the default hours, uncheck anyone who did not play, then confirm. Importing from the sample starts a new session.

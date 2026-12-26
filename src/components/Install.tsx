@@ -1,6 +1,5 @@
 "use client";
 
-import { basePath } from "@/lib/paths";
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog } from "./Dialog";
@@ -16,14 +15,6 @@ export function Install() {
   const [help, setHelp] = useState(false);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .register(
-          basePath + "/sw.js?v=" + process.env.NEXT_PUBLIC_SHELL_VERSION,
-        )
-        .catch((error) => console.warn("Offline mode unavailable", error));
-    }
-
     function ready(event: Event) {
       event.preventDefault();
       setPrompt(event as InstallPrompt);
