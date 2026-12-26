@@ -1,3 +1,4 @@
+import { isSample } from "@/lib/storage";
 import {
   CalendarDays,
   MapPin,
@@ -26,9 +27,11 @@ export function Avatar({ name, index }: { name: string; index: number }) {
 export function Editor({
   session: s,
   onStart,
+  stale,
   onChange,
 }: {
   session: Session;
+  stale: boolean;
   onStart: (session: Session) => void;
   onChange: (s: Session) => void;
 }) {
@@ -51,7 +54,7 @@ export function Editor({
               </i>
               Session details
             </h2>
-            {s.id === "demo" && <span className="chip">Sample</span>}
+            {isSample(s) && <span className="chip">Sample</span>}
           </div>
           <div className="fields grid grid-cols-2 gap-x-4 gap-y-4">
             <label>
@@ -80,6 +83,7 @@ export function Editor({
                 ₹
                 <input
                   inputMode="decimal"
+                  maxLength={128}
                   placeholder="0"
                   value={s.court}
                   onChange={(e) => onChange({ ...s, court: e.target.value })}
@@ -92,6 +96,7 @@ export function Editor({
                 ₹
                 <input
                   inputMode="decimal"
+                  maxLength={128}
                   placeholder="0"
                   value={s.shuttles}
                   onChange={(e) => onChange({ ...s, shuttles: e.target.value })}
@@ -125,9 +130,9 @@ export function Editor({
           </div>
           <RosterImport
             players={s.players}
-            sample={s.id === "demo"}
+            sample={isSample(s)}
             apply={(players) => {
-              if (s.id === "demo") onStart({ ...createSession(), players });
+              if (isSample(s)) onStart({ ...createSession(), players });
               else onChange({ ...s, players });
             }}
           />
@@ -148,7 +153,9 @@ export function Editor({
                     className="name"
                     placeholder="Name"
                     value={p.name}
-                    onChange={(e) => patch(p.id, { name: e.target.value })}
+                    onChange={(e) =>
+                      patch(p.id, { name: e.target.value, upi: "" })
+                    }
                   />
                   {p.guest && <small className="block ml-1">Guest</small>}
                 </div>
@@ -157,6 +164,7 @@ export function Editor({
                 <input
                   aria-label={`Player ${i + 1} hours`}
                   inputMode="decimal"
+                  maxLength={128}
                   placeholder="0"
                   value={p.hours}
                   onChange={(e) => patch(p.id, { hours: e.target.value })}
@@ -168,6 +176,7 @@ export function Editor({
                 <input
                   aria-label={`Player ${i + 1} paid upfront`}
                   inputMode="decimal"
+                  maxLength={128}
                   placeholder="0"
                   value={p.paid}
                   onChange={(e) => patch(p.id, { paid: e.target.value })}
@@ -192,7 +201,35 @@ export function Editor({
           View split
         </a>
       </div>
-      <Results session={s} edit={(id, upi) => patch(id, { upi })} />
+      {stale ? (
+        <section id="results" className="card pad self-start" role="status">
+          Load the latest sessions before requesting payments.
+        </section>
+      ) : (
+        <Results
+          session={s}
+          edit={(id, upi) => patch(id, { upi })}
+          useSample={() => {
+            if (
+              confirm(
+                "Make a new session with these names and amounts? Check each payment before sharing.",
+              )
+            )
+              onStart({
+                ...createSession(),
+                venue: s.venue,
+                date: s.date,
+                court: s.court,
+                shuttles: s.shuttles,
+                players: s.players.map((p) => ({
+                  ...p,
+                  id: newPlayer().id,
+                  upi: "",
+                })),
+              });
+          }}
+        />
+      )}
       {player && (
         <Dialog
           title={player.name || "Player options"}
@@ -210,6 +247,9 @@ export function Editor({
             UPI ID (optional)
             <input
               placeholder="name@bank"
+              maxLength={128}
+              autoCapitalize="none"
+              spellCheck={false}
               value={player.upi}
               onChange={(e) => patch(selected, { upi: e.target.value })}
             />
@@ -217,13 +257,18 @@ export function Editor({
           <p className="hint">
             {player.upi && !validUpi(player.upi)
               ? "Enter a valid UPI ID to enable payments."
-              : "Only used for payments to this player."}
+              : "Stored on this device. Changing the name clears this ID."}
           </p>
           <div className="flex justify-between mt-6">
             <button
               className="danger"
               disabled={s.players.length === 1}
               onClick={() => {
+                if (
+                  (player.paid || player.upi) &&
+                  !confirm("Remove this player and their payment details?")
+                )
+                  return;
                 onChange({
                   ...s,
                   players: s.players.filter((p) => p.id !== selected),

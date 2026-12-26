@@ -5,6 +5,7 @@ import "./globals.css";
 export const viewport = { themeColor: "#00654d" };
 
 export const metadata = {
+  referrer: "no-referrer",
   appleWebApp: { capable: true, title: "CourtSplit" },
   title: "CourtSplit | Badminton expense splitter",
   description:

@@ -25,7 +25,20 @@ Explore the sample or select **New session**. Enter the venue, date, fees, and a
 
 **Breakdown** shows individual costs and balances. **Transfers** becomes actionable once upfront payments equal expenses. Copy the WhatsApp summary or tap **UPI**, enter the recipient’s ID, and verify the details in a compatible UPI app. CourtSplit cannot verify accounts or confirm payments.
 
-Sessions autosave to this browser’s localStorage, including UPI IDs in plain text. Use **History** to reopen or delete them. Clearing site data removes them. Copied summaries omit UPI IDs.
+The sample is for practice. Select **New session** for a real game, or **Use these details** to confirm a copy of the sample. Review the amounts before sharing. Use explicit zero hours for a non-playing payer. Changing a player's name clears their UPI ID.
+
+## Keep your history safe
+
+- **History → Back up** downloads a private JSON file with names, hours, venues and costs. UPI IDs stay out of the backup. Use **Restore** to add missing sessions without replacing existing games. Re-enter payment addresses only after checking them.
+- The copy button next to a session starts another game today with the same venue, names and hours. It clears costs, upfront payments and UPI IDs.
+- The browser stores sessions and UPI IDs in plain text on this device. Clearing site data, private browsing and browser eviction can remove them. Avoid shared devices and keep regular backups. A backup file does not prove that a payment happened.
+- Edit in one tab at a time. If another tab saves, back up your edits before choosing **Load latest**. If a save fails, export first, then free space and retry. For damaged history, save the raw recovery file privately before resetting. It may include UPI IDs and is for manual recovery only.
+
+## Release checks
+
+Run `npm run lint`, `npm test`, then build with `NEXT_PUBLIC_BASE_PATH=/courtsplit` and run `npm run test:browser` with Google Chrome installed. The browser suite serves the production export on loopback. It uses isolated browser profiles, checks the generated UPI URLs and never submits a payment. The Pages workflow requires the checks before publication.
+
+After releases, test the live URL in an installed PWA on Android and iOS. Confirm the recipient and amount in a compatible UPI app, then cancel before approval. To roll back, revert the affected commit and deploy through the same checks. Existing shared snapshots cannot be revoked.
 
 ## Collect payments as the host
 

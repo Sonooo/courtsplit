@@ -36,7 +36,7 @@ function ShareForm({ session, result }: { session: Session; result: Result }) {
   const [manual, setManual] = useState(false);
   const plan = hostId ? collection(result, hostId) : null;
   const url = useMemo(() => {
-    if (!hostId || !validUpi(upi)) return "";
+    if (!hostId || !validUpi(upi) || !plan?.collect) return "";
     try {
       return (
         window.location.origin +
@@ -47,7 +47,7 @@ function ShareForm({ session, result }: { session: Session; result: Result }) {
     } catch {
       return "";
     }
-  }, [session, hostId, upi]);
+  }, [session, hostId, upi, plan?.collect]);
   function reset() {
     setCopied(false);
     setManual(false);
@@ -133,7 +133,13 @@ function ShareForm({ session, result }: { session: Session; result: Result }) {
           {upi && !validUpi(upi) && (
             <p role="alert">Enter a valid UPI ID such as name@bank.</p>
           )}
-          {validUpi(upi) && !url && (
+          {!plan.collect && (
+            <p role="status">
+              Nobody owes this host a payment. Settle the reimbursements
+              directly.
+            </p>
+          )}
+          {plan.collect > 0n && validUpi(upi) && !url && (
             <p role="alert">
               Check the names, date and amounts before sharing.
             </p>

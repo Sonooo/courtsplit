@@ -44,7 +44,7 @@ async function prepare() {
       if (font.origin === self.location.origin) fonts.add(font.href);
     }
   }
-  await cache.addAll([...fonts]);
+  if (fonts.size) await cache.addAll([...fonts]);
   await cache.put(root, page);
 }
 
@@ -66,18 +66,40 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// GitHub Pages can be temporarily unavailable during a rollout. Keep
+// serving the last complete shell while the connection recovers.
+async function navigate(request) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(request, {
+      cache: "no-cache",
+      signal: controller.signal,
+    });
+    if (response.status < 500) return response;
+    return (await caches.match(root, { cacheName })) || response;
+  } catch {
+    const saved = await caches.match(root, { cacheName });
+    if (saved) return saved;
+    return new Response(
+      "CourtSplit is offline. Reconnect and reload to finish setup.",
+      {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      },
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate" && url.pathname === root) {
     // Online visits discover new builds. Offline visits use a complete snapshot.
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(cacheName);
-        return (await cache.match(root)) || Response.error();
-      }),
-    );
+    event.respondWith(navigate(request));
   } else if (
     url.pathname.startsWith(root + "_next/static/") ||
     assets.includes(url.pathname)

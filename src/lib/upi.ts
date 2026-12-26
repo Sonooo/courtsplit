@@ -7,7 +7,14 @@ import {
 } from "./settlement";
 
 export function validUpi(id: string) {
-  return /^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9.-]*$/i.test(id.trim());
+  const value = id.trim();
+  return (
+    value.length <= 128 &&
+    !value.includes("..") &&
+    /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i.test(
+      value,
+    )
+  );
 }
 
 export function paymentLink({ to, amount }: Transfer) {

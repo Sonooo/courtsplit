@@ -53,6 +53,7 @@ function ImportDialog({
   apply: (players: Player[]) => void;
 }) {
   const [text, setText] = useState("");
+  const [reviewError, setReviewError] = useState("");
   const [hours, setHours] = useState("1");
   const [excluded, setExcluded] = useState<string[]>([]);
   const { entries, available, missing } = previewRoster(text, players);
@@ -77,6 +78,7 @@ function ImportDialog({
             rows={4}
             placeholder={"Aarav Shah (Host)\nDiya Rao\nKabir Singh"}
             onChange={(e) => {
+              setReviewError("");
               setText(e.target.value);
               setExcluded([]);
             }}
@@ -138,6 +140,11 @@ function ImportDialog({
             {error}
           </p>
         )}
+        {reviewError && (
+          <p role="alert" className="import-warning">
+            {reviewError}
+          </p>
+        )}
         {sample ? (
           <p>This creates a new session and leaves the sample unchanged.</p>
         ) : (
@@ -155,7 +162,15 @@ function ImportDialog({
         <button
           className="primary w-full"
           disabled={!names.length || Boolean(error)}
-          onClick={() => apply(mergeRoster(players, names, hours))}
+          onClick={() => {
+            try {
+              apply(mergeRoster(players, names, hours));
+            } catch {
+              setReviewError(
+                "Check the names for repeated list numbering or labels.",
+              );
+            }
+          }}
         >
           {names.length
             ? `Import ${names.length} player${names.length === 1 ? "" : "s"}`

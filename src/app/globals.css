@@ -847,3 +847,88 @@ dialog::backdrop {
     display: none;
   }
 }
+
+.backup {
+  padding: 14px;
+  margin-bottom: 16px;
+  background: #f4f8f6;
+  border-radius: 12px;
+}
+.backup input[hidden] {
+  display: none;
+}
+.save-warning {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  box-shadow: 0 3px 12px #263f3026;
+}
+.save-warning .secondary {
+  background: white;
+}
+dialog {
+  max-height: 90dvh;
+}
+button,
+.primary,
+.secondary {
+  touch-action: manipulation;
+}
+@media (max-width: 640px) {
+  input:not([type="checkbox"]),
+  .row .field input:not([type="checkbox"]),
+  textarea {
+    font-size: 16px;
+  }
+  .row .field {
+    gap: 3px;
+    padding: 0 6px;
+    height: 42px;
+  }
+  .row .plain {
+    min-height: 42px;
+  }
+  .secondary,
+  .upi {
+    min-height: 40px;
+  }
+  .roster {
+    grid-template-columns: minmax(0, 1fr) 60px 84px 28px;
+    gap: 6px;
+  }
+  .roster .avatar {
+    display: none;
+  }
+  .row input.name:not([type="checkbox"]) {
+    padding-left: 0;
+  }
+  .transfer {
+    flex-wrap: wrap;
+  }
+  .route {
+    min-width: 110px;
+  }
+  .save-warning {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .roster {
+    grid-template-columns: minmax(0, 1fr) 54px 76px 26px;
+    gap: 4px;
+  }
+}
+@media (min-width: 390px) and (max-width: 640px) {
+  .roster .avatar {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 640px) {
+  .row > div:first-child {
+    gap: 7px;
+  }
+  .row input.name:not([type="checkbox"]) {
+    padding-left: 3px;
+  }
+}

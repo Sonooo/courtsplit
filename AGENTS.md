@@ -12,7 +12,7 @@ CourtSplit is a mobile-first badminton expense splitter. Keep session data in th
 
 ## Development Commands
 
-Use Node.js 24 and npm. Run `npm ci` to install locked dependencies and `npm run dev` to start Next.js. Run `npm run lint`, `npm test`, and `npm run build` before opening a pull request. These match `.github/workflows/ci.yml`. Use `npm run test:watch` during development.
+Use Node.js 24 and npm. Run `npm ci` to install locked dependencies and `npm run dev` to start Next.js. Run `npm run lint`, `npm test`, and `npm run build` before opening a pull request. For Pages verification, set `NEXT_PUBLIC_BASE_PATH=/courtsplit` before the build and run `npm run test:browser` with Chrome installed. See `.github/workflows/ci.yml`. Use `npm run test:watch` during development.
 
 ## Coding Conventions
 

@@ -1,12 +1,23 @@
 "use client";
+import { isSample } from "@/lib/storage";
 
 import { basePath } from "@/lib/paths";
 import Image from "next/image";
 import { SharedSplit } from "@/components/SharedSplit";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Install } from "@/components/Install";
-import { History, Plus, Trash2, HardDrive, Check } from "lucide-react";
-import { createSession, load, save, type Library } from "@/lib/storage";
+import {
+  History,
+  Plus,
+  Trash2,
+  HardDrive,
+  Check,
+  CopyPlus,
+} from "lucide-react";
+import { createSession } from "@/lib/storage";
+import { exportBackup, repeatSession } from "@/lib/backup";
+import { Backup, download } from "@/components/Backup";
+import { useLibrary, warnings } from "@/components/useLibrary";
 import { Editor } from "@/components/Editor";
 import { Dialog } from "@/components/Dialog";
 
@@ -32,43 +43,13 @@ export default function Home() {
   );
   if (hash === null)
     return <main className="wrap py-8">Loading CourtSplit…</main>;
-  if (hash.startsWith("#split")) return <SharedSplit hash={hash} />;
+  if (hash.startsWith("#split")) return <SharedSplit key={hash} hash={hash} />;
   return <Workspace />;
 }
 
 function Workspace() {
-  const [library, setLibrary] = useState<Library>();
+  const { library, issue, update, reload, recovery, reset } = useLibrary();
   const [history, setHistory] = useState(false);
-  const [warning, setWarning] = useState("");
-  const [blocked, setBlocked] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      try {
-        setLibrary(load());
-      } catch {
-        setBlocked(true);
-        setWarning(
-          "Saved sessions unavailable. Changes will stay in memory only.",
-        );
-        setLibrary({
-          current: "temporary",
-          sessions: [{ ...createSession(), id: "temporary" }],
-        });
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  function update(data: Library) {
-    setLibrary(data);
-    if (!blocked) {
-      try {
-        save(data);
-        setWarning("");
-      } catch {
-        setWarning("Couldn’t save to this browser. Keep this tab open.");
-      }
-    }
-  }
   function start(session = createSession()) {
     update({
       current: session.id,
@@ -127,16 +108,53 @@ function Workspace() {
           </h1>
           <p>Court fees by playtime. Shuttle costs split equally.</p>
         </div>
-        {warning && (
-          <p role="alert" className="alert">
-            {warning}
-          </p>
+        {issue && library && (
+          <div className="alert save-warning" role="alert">
+            {warnings[issue]}
+            <div className="flex flex-wrap gap-2 mt-2">
+              <button
+                className="secondary"
+                onClick={() => download(exportBackup(library))}
+              >
+                Back up this tab
+              </button>
+              {issue === "conflict" && (
+                <button className="secondary" onClick={reload}>
+                  Load latest
+                </button>
+              )}
+              {issue === "unsaved" && (
+                <button className="secondary" onClick={() => update(library)}>
+                  Retry save
+                </button>
+              )}
+              {issue === "corrupt" && (
+                <>
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      download(
+                        recovery() ?? "",
+                        "courtsplit-recovery-private.json",
+                      )
+                    }
+                  >
+                    Save raw data (includes UPI IDs)
+                  </button>
+                  <button className="danger" onClick={reset}>
+                    Reset history
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         )}
         {current && library ? (
           <Editor
             key={current.id}
             session={current}
             onStart={start}
+            stale={issue === "conflict"}
             onChange={(s) =>
               update({
                 ...library,
@@ -151,11 +169,23 @@ function Workspace() {
         )}
         <footer>
           <HardDrive />
-          {warning ? "In memory only" : "Sessions stay on this device"}
+          {issue ? "In memory only" : "Sessions stay on this device"}
         </footer>
       </main>
       {history && library && (
         <Dialog title="Session history" close={() => setHistory(false)}>
+          <p className="text-sm mb-3">
+            Use the copy button to play again with the same venue and roster.
+            Costs and payments start blank.
+          </p>
+          <Backup
+            library={library}
+            apply={(data) => {
+              update(data);
+              setHistory(false);
+              window.scrollTo(0, 0);
+            }}
+          />
           {library.sessions.map((s) => (
             <div className="history flex items-center" key={s.id}>
               <button
@@ -169,12 +199,20 @@ function Workspace() {
                   <span className="truncate">
                     {s.venue || "Untitled session"}
                   </span>
-                  {s.id === "demo" ? " (sample)" : ""}
+                  {isSample(s) ? " (sample)" : ""}
                   {s.id === library.current && <Check />}
                 </b>
                 <small>
                   {s.date} · {s.players.length} players
                 </small>
+              </button>
+              <button
+                className="plain"
+                aria-label={"Repeat " + (s.venue || "session")}
+                title="New game with this venue and roster"
+                onClick={() => start(repeatSession(s))}
+              >
+                <CopyPlus />
               </button>
               <button
                 className="plain remove"

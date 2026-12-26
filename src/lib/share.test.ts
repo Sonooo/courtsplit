@@ -113,3 +113,30 @@ describe("shared payment snapshot", () => {
     }
   });
 });
+
+it("opens older snapshots with a blank duration for the non-playing host", () => {
+  const data = [
+    1,
+    "2026-12-27",
+    "Arena",
+    "20",
+    "",
+    0,
+    "test@bank",
+    [
+      ["A", "", "20"],
+      ["B", "1", ""],
+    ],
+  ];
+  const hash =
+    splitPrefix +
+    btoa(JSON.stringify(data))
+      .replaceAll("+", "-")
+      .replaceAll("/", "_")
+      .replace(/=+$/, "");
+  expect(readSplit(hash)?.collect).toBe(2000n);
+});
+
+it("rejects impossible dates even when the link is well formed", () => {
+  expect(() => shared({ ...game(), date: "2026-02-31" })).toThrow();
+});

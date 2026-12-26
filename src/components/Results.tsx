@@ -1,3 +1,4 @@
+import { isSample } from "@/lib/storage";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -14,7 +15,9 @@ import { Dialog } from "./Dialog";
 function Payment({
   transfer: t,
   edit,
+  sample,
 }: {
+  sample: boolean;
   transfer: Transfer;
   edit: (id: string, upi: string) => void;
 }) {
@@ -28,14 +31,16 @@ function Payment({
         <span>{t.to.name}</span>
       </div>
       <strong>{money(t.amount)}</strong>
-      <button
-        className="upi"
-        aria-label={`UPI payment from ${t.from.name} to ${t.to.name}`}
-        onClick={() => setOpen(true)}
-      >
-        UPI
-        <ArrowUpRight />
-      </button>
+      {!sample && (
+        <button
+          className="upi"
+          aria-label={`UPI payment from ${t.from.name} to ${t.to.name}`}
+          onClick={() => setOpen(true)}
+        >
+          UPI
+          <ArrowUpRight />
+        </button>
+      )}
       {open && (
         <Dialog title="Pay with UPI" close={() => setOpen(false)}>
           <p className="mb-4">
@@ -44,6 +49,8 @@ function Payment({
           <label>
             UPI ID for {t.to.name}
             <input
+              autoCapitalize="none"
+              spellCheck={false}
               placeholder="name@bank"
               value={t.to.upi}
               maxLength={128}
@@ -130,7 +137,9 @@ function calculate(s: Session) {
 export function Results({
   session: s,
   edit,
+  useSample,
 }: {
+  useSample: () => void;
   session: Session;
   edit: (id: string, upi: string) => void;
 }) {
@@ -223,6 +232,7 @@ export function Results({
                       key={JSON.stringify([t.from.id, t.to.id])}
                       transfer={t}
                       edit={edit}
+                      sample={isSample(s)}
                     />
                   ))}
                   {!result.transfers.length && (
@@ -235,12 +245,26 @@ export function Results({
                 </>
               )
             )}
-            {result.gap === 0n && result.total > 0n && (
-              <>
-                <ShareSplit session={s} result={result} />
-                <Copy key={summary(s, result)} message={summary(s, result)} />
-              </>
-            )}
+            {result.gap === 0n &&
+              result.total > 0n &&
+              (isSample(s) ? (
+                <>
+                  <p className="hint">
+                    This is a sample. Payment links are off until you create a
+                    session.
+                  </p>
+                  <button className="primary w-full mt-3" onClick={useSample}>
+                    Use these details
+                  </button>
+                </>
+              ) : (
+                <>
+                  {result.transfers.length > 0 && (
+                    <ShareSplit session={s} result={result} />
+                  )}
+                  <Copy key={summary(s, result)} message={summary(s, result)} />
+                </>
+              ))}
           </>
         )}
       </div>

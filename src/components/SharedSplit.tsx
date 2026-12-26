@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Wallet } from "lucide-react";
 import { basePath } from "@/lib/paths";
@@ -6,6 +7,7 @@ import { readSplit } from "@/lib/share";
 import { paymentLink } from "@/lib/upi";
 
 export function SharedSplit({ hash }: { hash: string }) {
+  const attempts = useRef(new Set<string>());
   const split = readSplit(hash);
   const home = basePath + "/";
   return (
@@ -97,6 +99,17 @@ export function SharedSplit({ hash }: { hash: string }) {
                         <a
                           className="primary"
                           aria-label={`Pay ${money(-balance)} for ${player.name} via UPI`}
+                          onClick={(event) => {
+                            const key = player.id;
+                            if (
+                              attempts.current.has(key) &&
+                              !confirm(
+                                "You opened this payment already. Check your UPI history first. Open it again?",
+                              )
+                            )
+                              event.preventDefault();
+                            else attempts.current.add(key);
+                          }}
                           href={paymentLink({
                             from: player,
                             to: split.host.player,

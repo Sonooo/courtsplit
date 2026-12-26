@@ -1,12 +1,8 @@
-import { hundredths, MAX_PLAYERS, type Player } from "./settlement";
+import { hundredths, nameKey, MAX_PLAYERS, type Player } from "./settlement";
 import { newPlayer } from "./storage";
 
 function clean(value: string) {
   return value.normalize("NFC").trim().replace(/\s+/gu, " ");
-}
-
-function key(name: string) {
-  return clean(name).toLowerCase();
 }
 
 // Drop only untouched placeholders. An unnamed payer still has real data.
@@ -22,7 +18,7 @@ function keep(player: Player) {
 
 export function previewRoster(text: string, players: Player[]) {
   const retained = players.filter(keep);
-  const existing = new Set(retained.map((p) => key(p.name)));
+  const existing = new Set(retained.map((p) => nameKey(p.name)));
   const seen = new Set<string>();
   const entries: {
     name: string;
@@ -39,7 +35,7 @@ export function previewRoster(text: string, players: Player[]) {
       /^(?:(?:co-)?host|players|participants|joined players):?$/i.test(name)
     )
       continue;
-    const id = key(name);
+    const id = nameKey(name);
     if (
       name.length > 32 ||
       !/\p{L}/u.test(name) ||
@@ -61,7 +57,9 @@ export function previewRoster(text: string, players: Player[]) {
   return {
     entries,
     retained,
-    missing: retained.filter((p) => p.name.trim() && !seen.has(key(p.name))),
+    missing: retained.filter(
+      (p) => p.name.trim() && !seen.has(nameKey(p.name)),
+    ),
     available: MAX_PLAYERS - retained.length,
   };
 }

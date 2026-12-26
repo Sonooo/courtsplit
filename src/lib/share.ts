@@ -1,10 +1,4 @@
-import {
-  MAX_PLAYERS,
-  settle,
-  type Player,
-  type Result,
-  type Session,
-} from "./settlement";
+import { MAX_PLAYERS, shares, type Player, type Session } from "./settlement";
 import { validUpi } from "./upi";
 
 export const splitPrefix = "#split=";
@@ -20,7 +14,7 @@ function safeText(value: unknown, max: number): value is string {
 
 // Route each outstanding debt through the host, independently of the
 // minimum-transfer plan used in the editable session.
-export function collection(result: Result, hostId: string) {
+export function collection(result: ReturnType<typeof shares>, hostId: string) {
   const host = result.rows.find((row) => row.player.id === hostId);
   if (!host || result.gap || result.total <= 0n)
     throw new Error("Check the host and upfront payments.");
@@ -75,7 +69,6 @@ export function readSplit(hash: string) {
     if (
       version !== 1 ||
       !safeText(date, 10) ||
-      (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) ||
       !safeText(venue, 80) ||
       !safeText(court, 12) ||
       !safeText(shuttles, 12) ||
@@ -102,13 +95,14 @@ export function readSplit(hash: string) {
       return {
         id: String(i),
         name: row[0],
-        hours: row[1],
+        // Older snapshots allowed a blank value for a non-playing payer.
+        hours: row[1] || "0",
         paid: row[2],
         guest: false,
         upi: i === index ? upi.trim() : "",
       };
     });
-    const result = settle({
+    const result = shares({
       id: "shared",
       date,
       venue,

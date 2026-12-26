@@ -1,10 +1,13 @@
 import { MAX_PLAYERS, type Session, type Player } from "./settlement";
 
-const key = "courtsplit.v1";
+export const storageKey = "courtsplit.v1";
 export type Library = { current: string; sessions: Session[] };
 
 function makeId() {
   return crypto.getRandomValues(new Uint32Array(4)).join("-");
+}
+export function isSample(session: Session) {
+  return session.id === "demo" || session.id.startsWith("demo-");
 }
 function today() {
   const d = new Date();
@@ -63,42 +66,56 @@ export function sample(): Library {
   };
 }
 
+function text(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length <= max;
+}
+function validId(id: unknown) {
+  return text(id, 100) && /^[a-zA-Z0-9_-]+$/.test(id);
+}
 function validSession(s: Session) {
   return (
     s &&
-    [s.id, s.venue, s.court, s.shuttles, s.date].every(
-      (v) => typeof v === "string",
-    ) &&
+    validId(s.id) &&
+    text(s.venue, 80) &&
+    text(s.court, 128) &&
+    text(s.shuttles, 128) &&
+    text(s.date, 16) &&
     Array.isArray(s.players) &&
     s.players.length > 0 &&
     s.players.length <= MAX_PLAYERS &&
     s.players.every(
       (p) =>
         p &&
+        validId(p.id) &&
         typeof p.guest === "boolean" &&
-        [p.id, p.name, p.hours, p.paid, p.upi].every(
-          (v) => typeof v === "string",
-        ),
+        text(p.name, 32) &&
+        text(p.hours, 128) &&
+        text(p.paid, 128) &&
+        text(p.upi, 128),
     ) &&
     new Set(s.players.map((p) => p.id)).size === s.players.length
   );
 }
 
-export function load(): Library {
-  const data = localStorage.getItem(key);
-  if (!data) return sample();
-  const library: Library = JSON.parse(data);
+export function parseLibrary(raw: string | null): Library {
+  if (raw === null) return sample();
+  const data: Library = JSON.parse(raw);
   if (
-    !Array.isArray(library?.sessions) ||
-    !library.sessions.every(validSession) ||
-    !library.sessions.some((s) => s.id === library.current) ||
-    new Set(library.sessions.map((s) => s.id)).size !== library.sessions.length
-  ) {
-    throw new Error("Invalid saved data");
-  }
-  return library;
+    !Array.isArray(data?.sessions) ||
+    !data.sessions.every(validSession) ||
+    !data.sessions.some((s) => s.id === data.current) ||
+    new Set(data.sessions.map((s) => s.id)).size !== data.sessions.length
+  )
+    throw new Error("Invalid saved sessions");
+  return data;
 }
 
-export function save(data: Library) {
-  localStorage.setItem(key, JSON.stringify(data));
+export class StorageConflict extends Error {}
+
+export function save(data: Library, expected: string | null) {
+  if (localStorage.getItem(storageKey) !== expected)
+    throw new StorageConflict();
+  const raw = JSON.stringify(data);
+  localStorage.setItem(storageKey, raw);
+  return raw;
 }
