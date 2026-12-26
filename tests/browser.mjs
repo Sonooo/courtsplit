@@ -147,7 +147,9 @@ try {
     mimeType: "application/json",
     buffer: backup,
   });
-  await p.getByText("Who pays whom").waitFor();
+  // File.text() and the restore confirmation finish after setInputFiles.
+  await p.getByRole("dialog").waitFor({ state: "hidden" });
+  await p.getByText("Share payment link", { exact: true }).waitFor();
   assert.equal(await p.getByLabel("Player 1 paid upfront").inputValue(), "690");
   await p.evaluate(() => localStorage.setItem("courtsplit.v1", "invalid"));
   await p.reload();
